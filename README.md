@@ -147,7 +147,7 @@ Mientras tanto, el script:
 - **simula** la transacción: leer es gratis, sin firmar ni pagar;
 - la **firma** con tu clave y la **envía**: escribir cuesta un fee de ~0.01 XLM de prueba.
 
-Sabrás que salió bien cuando veas **✔ ¡Pass sellado! Ya estás en el mapa 🇵🇪**, el hash de tu transacción y un link a Stellar Expert. Mira la pantalla del evento: ahí estás.
+Sabrás que salió bien cuando veas **✔ ¡Pass sellado! Ya estás en el mapa 🇵🇪**, el hash de tu transacción y un link a Stellar Expert. Mira la pantalla del evento o abre el mapa en tu laptop o celular: **https://eduruizhipolito.github.io/represent-pass/**. Tu pass aparece en unos 5 segundos.
 
 Si lo corres otra vez, no vuelve a sellar: te muestra tu pass. Para verlo cuando quieras: `pnpm pass:ver`.
 
