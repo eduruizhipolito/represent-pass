@@ -1,0 +1,26 @@
+# Secretos y claves: NUNCA se suben
+.env
+.env.*
+!.env.example
+.represent-pass/
+.stellar/
+.soroban/
+**/identity/
+*.secret
+*.key
+*.pem
+
+# Exportaciones del panel (datos de participantes)
+exports/
+
+# Dependencias y builds
+node_modules/
+contracts/**/target/
+contracts/**/test_snapshots/
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Configuración local de Claude Code
+.claude/

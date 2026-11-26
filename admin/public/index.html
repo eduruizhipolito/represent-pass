@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel · Represent Pass</title>
+<style>
+  :root {
+    --fondo: #0d1117; --panel: #161b22; --borde: #30363d; --texto: #e6edf3; --tenue: #8b949e;
+    --verde: #2ea043; --amarillo: #d29922; --rojo: #f85149; --gris: #6e7681; --acento: #fdda24;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--fondo); color: var(--texto); }
+  header { display: flex; align-items: center; gap: 16px; padding: 16px 24px; border-bottom: 1px solid var(--borde); flex-wrap: wrap; }
+  header h1 { font-size: 20px; margin: 0; }
+  header .meta { color: var(--tenue); font-size: 13px; }
+  header .acciones { margin-left: auto; display: flex; gap: 8px; }
+  button, .boton { background: var(--panel); color: var(--texto); border: 1px solid var(--borde); border-radius: 8px; padding: 8px 14px; font: inherit; cursor: pointer; text-decoration: none; }
+  button:hover, .boton:hover { border-color: var(--tenue); }
+  button.primario { background: var(--acento); color: #111; border-color: var(--acento); font-weight: 700; }
+  .contadores { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; padding: 20px 24px; }
+  .contador { background: var(--panel); border: 1px solid var(--borde); border-radius: 12px; padding: 16px 20px; }
+  .contador b { display: block; font-size: 44px; line-height: 1; }
+  .contador span { color: var(--tenue); }
+  .contador.verde b { color: var(--verde); }
+  .contador.amarillo b { color: var(--amarillo); }
+  main { padding: 0 24px 40px; }
+  table { width: 100%; border-collapse: collapse; background: var(--panel); border: 1px solid var(--borde); border-radius: 12px; overflow: hidden; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--borde); vertical-align: top; }
+  th { color: var(--tenue); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; }
+  tr:last-child td { border-bottom: 0; }
+  tr.oculto td { opacity: .5; }
+  a { color: #58a6ff; }
+  .estado { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-weight: 600; font-size: 13px; white-space: nowrap; }
+  .estado::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: currentColor; }
+  .e-verde { color: var(--verde); background: #2ea04322; }
+  .e-amarillo { color: var(--amarillo); background: #d2992222; }
+  .e-rojo { color: var(--rojo); background: #f8514922; }
+  .e-gris { color: var(--tenue); background: #6e768122; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 4px; margin-left: 6px; vertical-align: middle; }
+  .tag.prueba { background: #8957e5; color: #fff; }
+  .tag.oculto { background: var(--gris); color: #fff; }
+  .tag.aviso { background: var(--rojo); color: #fff; }
+  .tenue { color: var(--tenue); font-size: 13px; }
+  .mono { font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+  .rate { font-size: 13px; color: var(--tenue); }
+  .rate.bajo { color: var(--rojo); font-weight: 700; }
+  #error { display: none; margin: 0 24px 16px; padding: 12px 16px; border: 1px solid var(--rojo); border-radius: 8px; color: var(--rojo); }
+  /* Sorteo */
+  #sorteo { position: fixed; inset: 0; background: #000d; display: none; align-items: center; justify-content: center; flex-direction: column; z-index: 10; }
+  #sorteo.visible { display: flex; }
+  #sorteo .nombre { font-size: 96px; font-weight: 800; text-align: center; padding: 0 40px; }
+  #sorteo .usuario { font-size: 40px; color: var(--acento); margin-top: 12px; }
+  #sorteo .titulo { font-size: 28px; color: var(--tenue); margin-bottom: 24px; letter-spacing: .1em; text-transform: uppercase; }
+  #sorteo.ganador .nombre { color: var(--acento); animation: pop .6s ease-out; }
+  @keyframes pop { 0% { transform: scale(.6); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
+  #sorteo .cerrar { margin-top: 48px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Panel del organizador · Represent Pass</h1>
+  <div class="meta" id="meta">Cargando…</div>
+  <div class="acciones">
+    <span class="rate" id="rate"></span>
+    <button id="btnRefrescar">Refrescar</button>
+    <a class="boton" href="/api/export.csv">Exportar CSV</a>
+    <button class="primario" id="btnSorteo">🎁 Sorteo</button>
+  </div>
+</header>
+<div id="error"></div>
+<section class="contadores">
+  <div class="contador"><b id="cForks">–</b><span>Forks</span></div>
+  <div class="contador amarillo"><b id="cSellados">–</b><span>Sellados on-chain</span></div>
+  <div class="contador verde"><b id="cCompletos">–</b><span>Completos (sellado + push)</span></div>
+  <div class="contador"><b id="cPrueba">–</b><span>Passes de PRUEBA</span></div>
+</section>
+<main>
+  <table>
+    <thead>
+      <tr><th>Nombre</th><th>GitHub</th><th>Lugar</th><th>Estado</th><th>Fork</th><th>Transacción</th><th>Commit</th><th>Pantalla</th></tr>
+    </thead>
+    <tbody id="filas"><tr><td colspan="8" class="tenue">Cargando…</td></tr></tbody>
+  </table>
+</main>
+<div id="sorteo">
+  <div class="titulo">Sorteo entre los Completos</div>
+  <div class="nombre" id="sNombre"></div>
+  <div class="usuario" id="sUsuario"></div>
+  <button class="cerrar" id="btnCerrarSorteo">Cerrar</button>
+</div>
+<script>
+const COLORES = { completo: "verde", sellado: "amarillo", alerta: "rojo", fork: "gris" };
+const ETIQUETAS = { completo: "3 · Completo", sellado: "2 · Sellado, falta push", alerta: "Alerta: sin fork", fork: "1 · Fork hecho" };
+let datos = null;
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const hora = (iso) => iso ? new Date(iso).toLocaleString("es-PE", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "short" }) : "";
+
+function pintar(e) {
+  datos = e;
+  $("cForks").textContent = e.contadores.forks;
+  $("cSellados").textContent = e.contadores.sellados;
+  $("cCompletos").textContent = e.contadores.completos;
+  $("cPrueba").textContent = e.contadores.simulados;
+  $("meta").textContent = `Repo ${e.repo} · contrato ${e.contrato.slice(0, 6)}…${e.contrato.slice(-4)} · actualizado ${new Date(e.actualizado).toLocaleTimeString("es-PE")}`;
+  const rl = e.rateLimit || {};
+  $("rate").textContent = rl.restante != null ? `GitHub rate limit: ${rl.restante}/${rl.total}` : "";
+  $("rate").className = "rate" + (rl.restante != null && rl.restante < 300 ? " bajo" : "");
+  $("filas").innerHTML = e.filas.length ? e.filas.map((f) => `
+    <tr class="${f.oculto ? "oculto" : ""}">
+      <td>${esc(f.nombre) || '<span class="tenue">—</span>'}${f.simulado ? '<span class="tag prueba">PRUEBA</span>' : ""}${f.oculto ? '<span class="tag oculto">OCULTO</span>' : ""}</td>
+      <td><a href="https://github.com/${esc(f.github)}" target="_blank" rel="noopener">${esc(f.github)}</a></td>
+      <td>${esc(f.lugar)}</td>
+      <td><span class="estado e-${COLORES[f.estado]}">${ETIQUETAS[f.estado]}</span>${f.mdInvalido ? '<span class="tag aviso" title="REPRESENT_PASS.md con otra cuenta o sin sello">MD NO COINCIDE</span>' : ""}</td>
+      <td>${f.fork ? `<a href="${esc(f.fork)}" target="_blank" rel="noopener">fork</a>` : '<span class="tenue">—</span>'}</td>
+      <td>${f.txLink ? `<a class="mono" href="${esc(f.txLink)}" target="_blank" rel="noopener">${esc(f.tx.slice(0, 10))}…</a>` : f.cuenta ? '<span class="tenue">buscando…</span>' : '<span class="tenue">—</span>'}</td>
+      <td>${f.commit ? `<span title="${esc(f.commit.mensaje)}">${hora(f.commit.fecha)}</span><div class="tenue mono">${esc(f.commit.sha.slice(0, 7))}</div>` : ""}</td>
+      <td>${f.cuenta ? `<button data-cuenta="${esc(f.cuenta)}" data-oculto="${f.oculto ? "0" : "1"}">${f.oculto ? "Mostrar" : "Ocultar"}</button>` : ""}</td>
+    </tr>`).join("") : '<tr><td colspan="8" class="tenue">Aún no hay forks ni passes.</td></tr>';
+}
+
+async function cargar(forzar = false) {
+  try {
+    const r = await fetch("/api/estado" + (forzar ? "?forzar=1" : ""));
+    const e = await r.json();
+    if (!r.ok) throw new Error(e.error || r.status);
+    $("error").style.display = "none";
+    pintar(e);
+  } catch (err) {
+    $("error").textContent = "Error al actualizar: " + err.message;
+    $("error").style.display = "block";
+  }
+}
+
+$("filas").addEventListener("click", async (ev) => {
+  const b = ev.target.closest("button[data-cuenta]");
+  if (!b) return;
+  const oculto = b.dataset.oculto === "1";
+  if (!confirm(`${oculto ? "¿Ocultar" : "¿Mostrar"} este pass en la pantalla pública? (firma con la identidad admin)`)) return;
+  b.disabled = true; b.textContent = "Firmando…";
+  const r = await fetch("/api/ocultar", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ cuenta: b.dataset.cuenta, oculto }) });
+  const j = await r.json();
+  if (!r.ok) { alert("Error: " + j.error); b.disabled = false; b.textContent = oculto ? "Ocultar" : "Mostrar"; return; }
+  pintar({ ...j.estado, contrato: datos.contrato, repo: datos.repo });
+});
+
+$("btnRefrescar").onclick = () => cargar(true);
+$("btnCerrarSorteo").onclick = () => $("sorteo").classList.remove("visible", "ganador");
+$("btnSorteo").onclick = () => {
+  const candidatos = (datos?.filas || []).filter((f) => f.estado === "completo" && !f.simulado);
+  if (!candidatos.length) return alert("Todavía no hay nadie en estado Completo (las cuentas de PRUEBA no participan).");
+  const s = $("sorteo");
+  s.classList.add("visible"); s.classList.remove("ganador");
+  const ganador = candidatos[Math.floor(crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32 * candidatos.length)];
+  let paso = 0; const pasos = 28;
+  (function girar() {
+    const f = paso < pasos ? candidatos[Math.floor(Math.random() * candidatos.length)] : ganador;
+    $("sNombre").textContent = f.nombre; $("sUsuario").textContent = "@" + f.github;
+    if (paso++ < pasos) setTimeout(girar, 50 + paso * paso * 0.6);
+    else s.classList.add("ganador");
+  })();
+};
+
+cargar();
+setInterval(cargar, 20000);
+</script>
+</body>
+</html>

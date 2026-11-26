@@ -1,0 +1,26 @@
+{
+  "name": "represent-pass",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Represent Pass: sella tu pass en Stellar testnet y aparece en el mapa de Perú.",
+  "type": "module",
+  "packageManager": "pnpm@10.17.1",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "check": "node scripts/check.mjs",
+    "pass:sellar": "node scripts/pass-sellar.mjs",
+    "pass:ver": "node scripts/pass-ver.mjs",
+    "pass:cerrar": "node scripts/pass-cerrar.mjs",
+    "mapa": "node scripts/mapa-local.mjs",
+    "admin:deploy": "node scripts/admin-deploy.mjs",
+    "admin:panel": "node admin/server.mjs",
+    "admin:ocultar": "node scripts/admin-ocultar.mjs",
+    "admin:export": "node scripts/admin-export.mjs",
+    "admin:simular": "node scripts/admin-simular.mjs"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "17.4.0"
+  }
+}

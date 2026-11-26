@@ -1,0 +1,15 @@
+{
+  "name": "Represent Pass (facilitador)",
+  "image": "mcr.microsoft.com/devcontainers/rust:1-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": { "version": "22" },
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+  "postCreateCommand": "rustup target add wasm32v1-none && cargo install --locked stellar-cli && npm install -g pnpm@10.17.1 && pnpm install --frozen-lockfile",
+  "forwardPorts": [4000, 5173],
+  "portsAttributes": {
+    "4000": { "label": "Panel del organizador" },
+    "5173": { "label": "Mapa local" }
+  },
+  "hostRequirements": { "cpus": 4 }
+}

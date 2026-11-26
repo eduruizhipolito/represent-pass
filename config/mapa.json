@@ -1,0 +1,10 @@
+{
+  "red": "testnet",
+  "rpcUrl": "https://soroban-testnet.stellar.org",
+  "networkPassphrase": "Test SDF Network ; September 2015",
+  "contractId": "CAWERDV6ZUAWYP4U2VBHDBAXYTORFTNN72B2WRE32AXTO6QPVLE2GR3I",
+  "adminIdentidad": "admin",
+  "repoOriginal": "eduruizhipolito/represent-pass",
+  "admin": "GAKVUFLP4B6MQDYVKLDUWMILSJDQQZXDCHXFRXUVOE4CP4RUV3EBPKMF",
+  "desplegado": "2026-11-26T16:00:27.971Z"
+}

@@ -1,0 +1,43 @@
+name: Publicar mapa en GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "frontend/**"
+      - "config/mapa.json"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  publicar:
+    # Solo se publica desde el repo original, no desde los forks de los asistentes.
+    if: github.repository == 'eduruizhipolito/represent-pass'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Armar sitio (frontend + config del contrato)
+        run: |
+          mkdir -p _site
+          cp -r frontend/. _site/
+          cp config/mapa.json _site/config.json
+          test -s _site/vendor/stellar-sdk.min.js
+          grep -q '"contractId": "C' _site/config.json
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4

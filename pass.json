@@ -1,0 +1,6 @@
+{
+  "nombre": "TODO: cómo quieres aparecer en el mapa",
+  "region": "TODO: elige de la lista en docs/regiones.md (ej. lima)",
+  "lugar": "TODO: tu distrito o ciudad (ej. San Isidro)",
+  "idea": "TODO: tu idea de proyecto en una línea (es pública, aparecerá en la pantalla)"
+}

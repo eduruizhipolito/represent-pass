@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Represent Perú: Proyectos y Becas en Stellar</title>
+<meta name="description" content="Mapa en vivo de los Represent Pass sellados en Stellar testnet.">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>Represent Perú: Proyectos y Becas en Stellar</h1>
+    <p class="sub">Poniendo a Perú en el mapa · Programa de Embajadores Stellar · testnet en vivo</p>
+  </div>
+  <div class="estado-red" id="estadoRed"><span class="punto"></span><span id="estadoTexto">Conectando…</span></div>
+</header>
+
+<main>
+  <section class="col-mapa">
+    <svg id="mapa" viewBox="0 0 560 760" preserveAspectRatio="xMidYMid meet" aria-label="Mapa de Perú con passes por región"></svg>
+  </section>
+
+  <section class="col-lima">
+    <h2>Lima y Callao <span class="tenue">por distrito</span></h2>
+    <div id="lima" class="lima"></div>
+  </section>
+
+  <section class="col-feed">
+    <div class="contador">
+      <div class="numero" id="contador">0</div>
+      <div class="etiqueta">passes sellados en Stellar</div>
+    </div>
+    <h2>Últimos sellos</h2>
+    <ol id="feed" class="feed"></ol>
+  </section>
+</main>
+
+<footer>
+  Colaboramos de manera independiente con la Blockchain Acceleration Foundation. No representamos ni hablamos en nombre de la Stellar Development Foundation.
+</footer>
+
+<script src="vendor/stellar-sdk.min.js"></script>
+<script src="mapa.js"></script>
+</body>
+</html>
