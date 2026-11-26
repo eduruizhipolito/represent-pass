@@ -1,6 +1,6 @@
 // pnpm check — revisa que todo esté listo antes de sellar.
 import { existsSync } from "node:fs";
-import { RUTA_CONFIG, leerConfig, REPO_ORIGINAL } from "./lib/config.mjs";
+import { RUTA_CONFIG, leerConfig, REPO_ORIGINAL, MODO_PRUEBA } from "./lib/config.mjs";
 import { servidor } from "./lib/stellar.mjs";
 import { detectarFuentes, esRepoOriginal } from "./lib/github.mjs";
 import { titulo, ok, aviso, fallo, info, nota, concepto, correr, negrita } from "./lib/ui.mjs";
@@ -52,6 +52,8 @@ correr(async () => {
   if (!d.origin) {
     aviso("Esta carpeta no tiene remoto `origin`. Necesitas trabajar sobre TU fork para hacer push al final.");
     problemas++;
+  } else if (esRepoOriginal(d.origin) && MODO_PRUEBA) {
+    aviso("MODO PRUEBA: estás en el repo original. Se puede sellar, pero no habrá commit ni push.");
   } else if (esRepoOriginal(d.origin)) {
     fallo(`Primero haz fork: tu origin apunta a ${REPO_ORIGINAL}, el repo original.`);
     nota(`Entra a https://github.com/${REPO_ORIGINAL}, pulsa "Fork" y abre el Codespace desde TU fork.`);

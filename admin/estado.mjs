@@ -1,6 +1,6 @@
 // Cruza GitHub (forks + REPRESENT_PASS.md + último commit) con la blockchain (passes()).
 import { execFileSync } from "node:child_process";
-import { leerJson, RUTA_SIMULADOS, linkTx } from "../scripts/lib/config.mjs";
+import { leerJson, RUTA_SIMULADOS, linkTx, esUsuarioPrueba } from "../scripts/lib/config.mjs";
 import { leerTodos, buscarSellos } from "../scripts/lib/stellar.mjs";
 
 export const ESTADOS = {
@@ -102,7 +102,7 @@ export function crearEstado({ cfg, gh }) {
         ledger: p.ledger,
         oculto: p.oculto,
         estado,
-        simulado: simulados.has(p.viajero),
+        simulado: simulados.has(p.viajero) || esUsuarioPrueba(gh_),
         fork: f ? f.fork.html_url : null,
         tx: tx?.hash || null,
         txLink: tx?.hash ? linkTx(tx.hash) : null,

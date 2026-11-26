@@ -1,5 +1,5 @@
 // pnpm pass:sellar — sella tu pass en el contrato del mapa (testnet).
-import { leerConfig, RUTA_SELLO, escribirJson, leerJson, linkTx, linkCuenta, REPO_ORIGINAL } from "./lib/config.mjs";
+import { leerConfig, MODO_PRUEBA, MAX, RUTA_SELLO, escribirJson, leerJson, linkTx, linkCuenta, REPO_ORIGINAL } from "./lib/config.mjs";
 import { fondear, leerPass, sellar, leer, arg, leerTotal } from "./lib/stellar.mjs";
 import { obtenerUsuarioGithub, leerOrigin, esRepoOriginal } from "./lib/github.mjs";
 import { leerPassJson, cargarOCrearIdentidad, nombreRegion } from "./lib/pass.mjs";
@@ -14,6 +14,7 @@ function mostrarPass(p) {
 
 correr(async () => {
   const cfg = leerConfig();
+  if (MODO_PRUEBA) aviso("MODO PRUEBA: cuenta aparte en .represent-pass/prueba/ y usuario prueba-…; el panel lo marcará como PRUEBA.");
   titulo("Paso 1 · Revisando pass.json");
   const { datos, errores } = leerPassJson();
   if (errores.length) {
@@ -23,7 +24,7 @@ correr(async () => {
   ok(`pass.json OK: ${datos.nombre} · ${nombreRegion(datos.region)} · ${datos.lugar}`);
 
   const origin = leerOrigin();
-  if (esRepoOriginal(origin)) {
+  if (esRepoOriginal(origin) && !MODO_PRUEBA) {
     throw new Error(
       `Primero haz fork: estás en el repo original (${REPO_ORIGINAL}). Haz fork en GitHub y abre el Codespace desde tu fork.`
     );
@@ -44,12 +45,18 @@ correr(async () => {
     mostrarPass(existente);
     const sello = leerJson(RUTA_SELLO);
     if (sello?.hash) info(`Transacción: ${linkTx(sello.hash)}`);
-    info("Siguiente paso: pnpm pass:cerrar");
+    info(MODO_PRUEBA ? "Siguiente paso: pnpm pass:cerrar --prueba" : "Siguiente paso: pnpm pass:cerrar");
     return;
   }
 
   titulo("Paso 3 · Tu usuario de GitHub");
-  const github = await obtenerUsuarioGithub();
+  let github = await obtenerUsuarioGithub();
+  if (MODO_PRUEBA) {
+    const sufijo = Math.random().toString(36).slice(2, 6);
+    const base = github.slice(0, MAX.github - 12).replace(/-+$/, "");
+    github = `prueba-${base}-${sufijo}`;
+    aviso(`MODO PRUEBA: se sellará con el usuario "${github}".`);
+  }
   ok(`Usuario de GitHub: ${negrita(github)}`);
 
   info("Fondeando tu cuenta con Friendbot (XLM de prueba, solo testnet)…");
@@ -93,5 +100,7 @@ correr(async () => {
   const total = await leerTotal(cfg);
   info(`Passes sellados hasta ahora: ${total}`);
   console.log();
-  ok(negrita("Último paso: pnpm pass:cerrar (genera tu REPRESENT_PASS.md y hace commit y push)"));
+  ok(negrita(MODO_PRUEBA
+    ? "Último paso: pnpm pass:cerrar --prueba (genera el archivo, sin commit ni push)"
+    : "Último paso: pnpm pass:cerrar (genera tu REPRESENT_PASS.md y hace commit y push)"));
 });

@@ -1,12 +1,12 @@
 // pnpm pass:ver — solo lectura: tu pass on-chain y el total.
-import { leerConfig, RUTA_SELLO, leerJson, linkTx } from "./lib/config.mjs";
+import { leerConfig, MODO_PRUEBA, RUTA_SELLO, leerJson, linkTx } from "./lib/config.mjs";
 import { leerPass, leerTotal } from "./lib/stellar.mjs";
 import { cargarIdentidad, nombreRegion } from "./lib/pass.mjs";
 import { titulo, ok, aviso, info, nota, concepto, correr, negrita } from "./lib/ui.mjs";
 
 correr(async () => {
   const cfg = leerConfig();
-  titulo("Represent Pass · pnpm pass:ver");
+  titulo("Represent Pass · pnpm pass:ver" + (MODO_PRUEBA ? " (MODO PRUEBA)" : ""));
   concepto("Leer", "es gratis: se simula en la RPC, sin firmar ni pagar fee.");
 
   const total = await leerTotal(cfg);

@@ -1,6 +1,7 @@
 // pnpm pass:cerrar — genera REPRESENT_PASS.md y hace commit y push a tu fork.
 import { execFileSync } from "node:child_process";
-import { leerConfig, RAIZ, RUTA_MD, RUTA_SELLO, leerJson, escribirJson, linkTx } from "./lib/config.mjs";
+import path from "node:path";
+import { leerConfig, MODO_PRUEBA, RAIZ, RUTA_MD, RUTA_SELLO, leerJson, escribirJson, linkTx } from "./lib/config.mjs";
 import { leerPass, buscarSellos } from "./lib/stellar.mjs";
 import { cargarIdentidad, escribirMarkdown } from "./lib/pass.mjs";
 import { leerOrigin, esRepoOriginal } from "./lib/github.mjs";
@@ -35,6 +36,13 @@ correr(async () => {
   }
 
   escribirMarkdown(RUTA_MD, { pass, hash: sello.hash, ledger: pass.ledger, fecha: sello.fecha });
+  if (MODO_PRUEBA) {
+    ok(`MODO PRUEBA: REPRESENT_PASS.md generado en ${path.relative(RAIZ, RUTA_MD)} (sin clave secreta).`);
+    if (sello.hash) nota(linkTx(sello.hash));
+    aviso("MODO PRUEBA: no se hace commit ni push. Deja pass.json como estaba antes de cualquier commit:");
+    nota("git checkout -- pass.json");
+    return;
+  }
   ok("REPRESENT_PASS.md generado en la raíz del repo (sin tu clave secreta).");
   if (sello.hash) nota(linkTx(sello.hash));
 

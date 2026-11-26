@@ -7,10 +7,19 @@ export const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "
 export const RUTA_CONFIG = path.join(RAIZ, "config", "mapa.json");
 export const RUTA_PASS = path.join(RAIZ, "pass.json");
 export const DIR_LOCAL = path.join(RAIZ, ".represent-pass"); // ignorado por git
-export const RUTA_IDENTIDAD = path.join(DIR_LOCAL, "identidad.json");
-export const RUTA_SELLO = path.join(DIR_LOCAL, "sello.json");
+
+// Modo de prueba del facilitador (no documentado en el README): permite sellar desde el
+// repo original con una cuenta aparte, usuario "prueba-…" y sin commit ni push.
+export const MODO_PRUEBA = process.argv.includes("--prueba") || process.env.REPRESENT_PRUEBA === "1";
+const DIR_TRABAJO = MODO_PRUEBA ? path.join(DIR_LOCAL, "prueba") : DIR_LOCAL;
+
+export const RUTA_IDENTIDAD = path.join(DIR_TRABAJO, "identidad.json");
+export const RUTA_SELLO = path.join(DIR_TRABAJO, "sello.json");
 export const RUTA_SIMULADOS = path.join(DIR_LOCAL, "simulados.json");
-export const RUTA_MD = path.join(RAIZ, "REPRESENT_PASS.md");
+export const RUTA_MD = MODO_PRUEBA ? path.join(DIR_TRABAJO, "REPRESENT_PASS.md") : path.join(RAIZ, "REPRESENT_PASS.md");
+
+/** Usuarios de GitHub que el panel marca como PRUEBA. */
+export const esUsuarioPrueba = (u) => /^(prueba|sim)-/.test(u || "");
 
 export const REPO_ORIGINAL = "eduruizhipolito/represent-pass";
 export const FRIENDBOT = "https://friendbot.stellar.org";

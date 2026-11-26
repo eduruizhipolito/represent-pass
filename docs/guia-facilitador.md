@@ -101,6 +101,27 @@ Antes del evento, decide si los ocultas (botón **Ocultar** del panel) o redespl
 
 Ensayo completo recomendado: 2-3 cuentas reales de GitHub (tuyas de prueba o de colaboradores) haciendo fork → Codespace → `pnpm pass:sellar` → `pnpm pass:cerrar`, y verificar que el panel las marque en **verde**.
 
+## 5b. Probar el flujo del participante con tu propia cuenta (modo prueba)
+
+No puedes hacer fork de tu propio repo, así que hay un modo de prueba que **no aparece en el README**. Abre un Codespace (o tu clon local) en el repo original y agrega `--prueba` a cada comando:
+
+```bash
+pnpm check --prueba
+# edita pass.json
+pnpm pass:sellar --prueba
+pnpm pass:ver --prueba
+pnpm pass:cerrar --prueba
+```
+
+Qué cambia:
+
+- Permite sellar desde el repo original (sin fork).
+- Usa una cuenta aparte en `.represent-pass/prueba/` (ignorada por git).
+- Sella con el usuario `prueba-<tu-usuario>-xxxx`, así tu usuario real queda libre y el panel lo marca como **PRUEBA** (fuera de contadores, CSV y sorteo).
+- `pass:cerrar --prueba` genera `REPRESENT_PASS.md` dentro de `.represent-pass/prueba/` y **no hace commit ni push**.
+
+Al terminar, **no hagas commit de `pass.json`** en el repo original: los participantes deben recibirlo con los `TODO`. Restáuralo con `git checkout -- pass.json`. Para repetir la prueba desde cero, borra `.represent-pass/prueba/`.
+
 ## 6. Operación en vivo (8:05 - 8:25 pm)
 
 1. Proyecta el mapa de GitHub Pages en pantalla completa (F11). Está pensado para 1920x1080 sin scroll.
