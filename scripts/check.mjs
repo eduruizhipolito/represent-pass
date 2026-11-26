@@ -68,7 +68,7 @@ correr(async () => {
 
   console.log();
   if (problemas === 0) {
-    ok(negrita("Todo listo. Edita pass.json y luego corre: pnpm pass:sellar"));
+    ok(negrita(`Todo listo. Edita pass.json y luego corre: pnpm pass:sellar${MODO_PRUEBA ? " --prueba" : ""}`));
   } else {
     fallo(negrita(`Hay ${problemas} cosa(s) por resolver antes de sellar.`));
     process.exitCode = 1;
