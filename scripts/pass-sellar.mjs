@@ -1,5 +1,6 @@
 // pnpm pass:sellar — sella tu pass en el contrato del mapa (testnet).
-import { leerConfig, MODO_PRUEBA, MAX, RUTA_SELLO, escribirJson, leerJson, linkTx, linkCuenta, REPO_ORIGINAL } from "./lib/config.mjs";
+import path from "node:path";
+import { leerConfig, MODO_PRUEBA, MAX, RAIZ, RUTA_IDENTIDAD, RUTA_SELLO, escribirJson, leerJson, linkTx, linkCuenta, REPO_ORIGINAL } from "./lib/config.mjs";
 import { fondear, leerPass, sellar, leer, arg, leerTotal } from "./lib/stellar.mjs";
 import { obtenerUsuarioGithub, leerOrigin, esRepoOriginal } from "./lib/github.mjs";
 import { leerPassJson, cargarOCrearIdentidad, nombreRegion } from "./lib/pass.mjs";
@@ -36,7 +37,7 @@ correr(async () => {
   concepto("Cuenta", "un par de claves. La pública (G…) es tu dirección; la secreta firma y nunca se comparte.");
   if (nueva) ok(`Cuenta nueva creada: ${g}`);
   else ok(`Usando tu cuenta: ${g}`);
-  nota("La clave secreta quedó en .represent-pass/identidad.json (git la ignora, no se sube).");
+  nota(`La clave secreta quedó en ${path.relative(RAIZ, RUTA_IDENTIDAD).split(path.sep).join("/")} (git la ignora, no se sube).`);
 
   // ¿Ya selló? Leer es gratis.
   const existente = await leerPass(cfg, g);
